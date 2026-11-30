@@ -81,6 +81,29 @@ test_that("Continuous integration", {
 })
 
 
+test_that("Cyclic 1d integration covers the whole period", {
+  for (method in c("stable", "direct")) {
+    int.args <- list(method = method, nsub1 = 3)
+    domain <- fm_mesh_1d(0:3, interval = c(0, 4), boundary = "cyclic")
+    ips <- fm_int(domain, int.args = int.args)
+    expect_equal(sum(ips$weight), 4)
+    # An interval wrapping round from the last knot
+    ips <- fm_int(domain, samplers = cbind(3, 5), int.args = int.args)
+    expect_equal(sum(ips$weight), 2)
+
+    # The first knot after the start of the interval
+    domain <- fm_mesh_1d(
+      c(0.5, 1.2, 2, 2.8),
+      interval = c(0, 3.5),
+      boundary = "cyclic"
+    )
+    ips <- fm_int(domain, int.args = int.args)
+    expect_equal(sum(ips$weight), 3.5)
+    expect_true(all((ips$x >= 0) & (ips$x <= 3.5)))
+  }
+})
+
+
 test_that("Tensor space integration", {
   mesh_time <- fm_mesh_1d(1:5)
   mesh_space <- fm_mesh_1d(c(0, 5, 10))
