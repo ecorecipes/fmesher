@@ -52,3 +52,12 @@ enables. The fixes in 012, 016 and 024 change results beyond the reported
 cases: sphere projector matrices by O(h²) (012), triangulations where an
 in-circle determinant was positive but below 1e-15 (016), and transformations
 of `sf` lines and polygons with oblique or spherical CRSs (024).
+
+How much 016 changes meshes, measured on the 53 meshes of the golden tests of
+IntegratedNestedLaplaceApproximation.jl (`fm_mesh_2d_inla()`,
+`fm_rcdt_2d_inla()` and `fmesher_rcdt()` cases: points, boundaries, holes,
+interior lines, lattices, refinement options): with 006 alone, 3 meshes differ
+from devel's; with 006 and 016, 28 do. Of these, 12 differ only in the order
+of their vertices and triangles, 13 in less than 3% of their vertices (or only
+in some triangles), and 3 with many co-circular points (two lattice meshes and
+a mesh of a pentagonal domain) in a quarter to two thirds of their vertices.
