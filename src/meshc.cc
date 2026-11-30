@@ -739,8 +739,8 @@ Dart MeshC::insertNode(int v, const Dart &ed) {
   td = Dart(*M_, td.t());
   Point bary;
   M_->barycentric(td, M_->S(v), bary);
-  if ((bary[0] < -1000 * MESH_EPSILON) || (bary[0] < -1000 * MESH_EPSILON) ||
-      (bary[0] < -1000 * MESH_EPSILON)) {
+  if ((bary[0] < -1000 * MESH_EPSILON) || (bary[1] < -1000 * MESH_EPSILON) ||
+      (bary[2] < -1000 * MESH_EPSILON)) {
     FMLOG("Triangle dart " << td << "\n\t S[t]=(" << M_->S(M_->TV(td.t())[0])
                            << ",\n\t       " << M_->S(M_->TV(td.t())[1])
                            << ",\n\t       " << M_->S(M_->TV(td.t())[2]) << ")"
