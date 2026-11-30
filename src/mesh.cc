@@ -1917,12 +1917,18 @@ void Mesh::barycentric(const Dart &d, const Point &s, Point &bary) const {
     bary[2] /= R2;
     double a(triangleArea(d.t()) / R2);
     if (a <= 2.0 * M_PI) { // Regular triangle
-      if (bary[0] > 2.0 * M_PI)
-        bary[0] = bary[0] - 4.0 * M_PI;
-      if (bary[1] > 2.0 * M_PI)
-        bary[1] = bary[1] - 4.0 * M_PI;
-      if (bary[2] > 2.0 * M_PI)
-        bary[2] = bary[2] - 4.0 * M_PI;
+      /* Gnomonic coordinates: the planar barycentric coordinates of the
+         central projection of s onto the flat triangle. They agree on shared
+         edges, and normalising sum_i bary[i] * S_[vi] inverts them. */
+      bary[0] = Vec::volume(S_[v1], S_[v2], s);
+      bary[1] = Vec::volume(S_[v2], S_[v0], s);
+      bary[2] = Vec::volume(S_[v0], S_[v1], s);
+      if (bary[0] + bary[1] + bary[2] <= 0.0) { // Opposite hemisphere
+        bary[0] = -1.0;
+        bary[1] = -1.0;
+        bary[2] = -1.0;
+        return;
+      }
     } else { // Inverted/big triangle
       if (bary[0] > a)
         bary[0] = bary[0] - 4.0 * M_PI;
