@@ -50,6 +50,47 @@ TriangleLocator::TriangleLocator(const Mesh *mesh,
 TriangleLocator::~TriangleLocator() { /* Nothing to do. */
 }
 
+namespace {
+
+/* Does triangle t contain the point s, up to rounding? On the sphere, the
+   point must also be on the same side of the origin as the triangle. */
+bool triangle_contains(const Mesh &mesh, int t, const Point &s) {
+  if (mesh.type() == Mesh::Mtype::Sphere) {
+    FMLOG("Mesh is spherical, check half-plane." << std::endl);
+    const Point& s0(mesh.S(mesh.TV(t)[0]));
+    const Point& s1(mesh.S(mesh.TV(t)[1]));
+    const Point& s2(mesh.S(mesh.TV(t)[2]));
+    Point e0, e1, e2;
+    Vec::diff(e0, s2, s1);
+    Vec::diff(e1, s0, s2);
+    Vec::diff(e2, s1, s0);
+    Point n0, n1, n2;
+    Vec::cross(n0, e1, e2);
+    Vec::cross(n1, e2, e0);
+    Vec::cross(n2, e0, e1);
+    Vec::accum(n0, n1);
+    Vec::accum(n0, n2);
+    double inner_prod = Vec::scalar(n0, s);
+    double triangle_area = mesh.triangleArea(s0, s1, s2) /
+                           (mesh.sphere_radius() * mesh.sphere_radius());
+    if (triangle_area > 2. * M_PI) {
+      FMLOG("Large spherical triangle detected; point finding may be incorrect.")
+    }
+    if (inner_prod < -MESH_EPSILON) {
+      FMLOG("Point outside spherical triangle." << std::endl);
+      return false;
+    }
+    FMLOG("Point may be inside spherical triangle." << std::endl);
+  }
+  Point b;
+  mesh.barycentric(Dart(mesh, t), s, b);
+  FMLOG("Barycentric coordinates " << b << std::endl);
+  return ((b[0] >= -10.0 * MESH_EPSILON) && (b[1] >= -10.0 * MESH_EPSILON) &&
+          (b[2] >= -10.0 * MESH_EPSILON));
+}
+
+} // namespace
+
 int TriangleLocator::locate(const Point &s) const {
   FMLOG("Looking for s=" << s << std::endl);
   std::vector<double> loc(dim_.size());
@@ -64,43 +105,22 @@ int TriangleLocator::locate(const Point &s) const {
     FMLOG("Resulting dart " << d << std::endl);
     if (!d.isnull()) {
       FMLOG("Found dart " << d << std::endl);
-      if (mesh_->type() == Mesh::Mtype::Sphere) {
-        FMLOG("Mesh is spherical, check half-plane." << std::endl);
-        const Point& s0(mesh_->S(mesh_->TV(d.t())[0]));
-        const Point& s1(mesh_->S(mesh_->TV(d.t())[1]));
-        const Point& s2(mesh_->S(mesh_->TV(d.t())[2]));
-        Point e0, e1, e2;
-        Vec::diff(e0, s2, s1);
-        Vec::diff(e1, s0, s2);
-        Vec::diff(e2, s1, s0);
-        Point n0, n1, n2;
-        Vec::cross(n0, e1, e2);
-        Vec::cross(n1, e2, e0);
-        Vec::cross(n2, e0, e1);
-        Vec::accum(n0, n1);
-        Vec::accum(n0, n2);
-        double inner_prod = Vec::scalar(n0, s);
-        double triangle_area = mesh_->triangleArea(s0, s1, s2) /
-                               (mesh_->sphere_radius() * mesh_->sphere_radius());
-        if (triangle_area > 2. * M_PI) {
-          FMLOG("Large spherical triangle detected; point finding may be incorrect.")
-        }
-        if (inner_prod < -MESH_EPSILON) {
-          FMLOG("Point outside spherical triangle." << std::endl);
-          continue;
-        }
-        FMLOG("Point may be inside spherical triangle." << std::endl);
-      }
-      Point b;
-      mesh_->barycentric(Dart(*mesh_, d.t()), s, b);
-      FMLOG("Barycentric coordinates " << b << std::endl);
-      if ((b[0] >= -10.0 * MESH_EPSILON) && (b[1] >= -10.0 * MESH_EPSILON) &&
-          (b[2] >= -10.0 * MESH_EPSILON)) {
+      if (triangle_contains(*mesh_, d.t(), s)) {
         FMLOG("Point found." << std::endl);
         return (d.t());
       } else {
         FMLOG("Mesh::locate_point reported incorrect finding." << std::endl);
       }
+    }
+  }
+  /* For a point on (or within rounding error of) an edge, every walk can
+     stop in the neighbouring triangle, where the check above fails. Check
+     the candidate triangles themselves, as TetraLocator::locate does. */
+  for (bbox_locator_type::search_iterator si = bbox_locator_.search_begin(loc);
+       !si.is_null(); ++si) {
+    if (triangle_contains(*mesh_, *si, s)) {
+      FMLOG("Point found in candidate triangle " << *si << std::endl);
+      return (*si);
     }
   }
   FMLOG("Point not found, s=" << s << std::endl);
