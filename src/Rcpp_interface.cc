@@ -402,6 +402,20 @@ Rcpp::List fmesher_rcdt(Rcpp::List options,
   }
   remap_vertex_indices(idx, cdt_boundary);
   remap_vertex_indices(idx, cdt_interior);
+  /* Remap the per-point quality limits like the points: the vertex that
+     points were merged into keeps the smallest of their limits. */
+  {
+    Matrix<double> quality(iS0.rows(), 1);
+    for (size_t v = 0; v < iS0.rows(); v++)
+      quality(v, 0) = -1.0;
+    for (size_t v = 0; v < idx.rows(); v++) {
+      const int w = idx(v, 0);
+      const double q = rcdt_options.quality(v, 0);
+      if ((quality(w, 0) < 0.0) || (q < quality(w, 0)))
+        quality(w, 0) = q;
+    }
+    rcdt_options.quality = quality;
+  }
 
   /* Initialise mesh structure */
   Mesh M(Mesh::Mtype::Plane, 0, useVT, useTTi);
