@@ -68,6 +68,15 @@ void MCQ::erase(const Dart &d) {
   }
 }
 
+void MCQ::eraseQ(const Dart &d) {
+  map_type::iterator i = darts_.find(d);
+  if (i != darts_.end()) {
+    set_type::iterator j = darts_quality_.find(MCQdv(d, i->second));
+    if (j != darts_quality_.end())
+      darts_quality_.erase(j);
+  }
+}
+
 MCQtri::MCQtri(MeshC *MC, bool only_quality, double quality_limit,
                const double *quality_limits, size_t nQL)
     : MCQ(MC, only_quality), quality_limit_(quality_limit),
@@ -649,6 +658,17 @@ Dart MeshC::bisectEdgeDelaunay(const Dart &d) {
       Vec::rescale(s, M_->sphere_radius() / Vec::length(s));
       break;
     }
+  }
+
+  /* A split point that rounds to an end point (an edge only a few ulps
+     long) would add a copy of that vertex and leave the edge as it was, so
+     the refinement would split it for ever: refuse the split. */
+  const Point &s0(M_->S(v0));
+  const Point &s1(M_->S(v1));
+  if (((s[0] == s0[0]) && (s[1] == s0[1]) && (s[2] == s0[2])) ||
+      ((s[0] == s1[0]) && (s[1] == s1[1]) && (s[2] == s1[2]))) {
+    FMLOG("Edge too short to bisect: " << d << endl);
+    return Dart();
   }
 
   int v = addVertex(s);
@@ -2125,7 +2145,9 @@ bool MeshC::buildRCDTlookahead(MCQsegm *segm, const Point &c) {
     double encr = M_->edgeEncroached(dhc, c);
     if (encr > 0.0) {
       FMLOG("Potentially encroached segment: " << dhc << " " << encr << endl);
-      bisectEdgeDelaunay(dhc);
+      /* A segment that cannot be split does not stop the insertion. */
+      if (bisectEdgeDelaunay(dhc).isnull())
+        continue;
       // if (!bisectEdgeDelaunay(dhc).isnull())
       //  xtmpl_press_ret("Potentialy encroached segment split.");
       // else
@@ -2161,7 +2183,9 @@ bool MeshC::buildRCDT() {
     if (!dh.isnull()) {
       FMLOG("Encroached boundary segment: " << dh << " " << big_.quality(dh)
                                             << endl);
-      bisectEdgeDelaunay(dh);
+      if (bisectEdgeDelaunay(dh).isnull())
+        boundary_.eraseQ(dh); /* Cannot be split: stop treating it as
+                                 encroached. */
       // if (!bisectEdgeDelaunay(dh).isnull())
       //   xtmpl_press_ret("Boundary segment has been split");
       // else
@@ -2173,7 +2197,9 @@ bool MeshC::buildRCDT() {
     if (!dh.isnull()) {
       FMLOG("Encroached interior segment: " << dh << " " << big_.quality(dh)
                                             << endl);
-      bisectEdgeDelaunay(dh);
+      if (bisectEdgeDelaunay(dh).isnull())
+        interior_.eraseQ(dh); /* Cannot be split: stop treating it as
+                                 encroached. */
       // if (!bisectEdgeDelaunay(dh).isnull())
       //   xtmpl_press_ret("Interior segment has been split");
       // else
