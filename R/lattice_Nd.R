@@ -109,7 +109,7 @@ fm_lattice_Nd.list <- function(
         "The x elements must have identical array dimensions and match dims."
       )
     }
-    loc <- do.call(rbind, lapply(x, as.vector))
+    loc <- do.call(cbind, lapply(x, as.vector))
     values <- lapply(seq_len(ncol(loc)), function(k) sort(unique(loc[, k])))
     names(values) <- names(x)
   } else {
