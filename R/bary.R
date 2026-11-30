@@ -353,9 +353,11 @@ fm_bary.fm_mesh_3d <- function(mesh, loc, ..., max_batch_size = NULL) {
 fm_bary.fm_lattice_2d <- function(mesh, loc, crs = NULL, ...) {
   if (inherits(loc, "fm_bary")) {
     if (
-      (nrow(loc) > 0) &&
-        (min(loc[["index"]]) < 1L ||
-          max(loc[["index"]]) > (length(mesh$x) - 1L) * (length(mesh$y) - 1L))
+      any(
+        loc[["index"]] < 1L |
+          loc[["index"]] > (length(mesh$x) - 1L) * (length(mesh$y) - 1L),
+        na.rm = TRUE
+      )
     ) {
       warning("Some 'index' information is outside the lattice.")
     }
@@ -390,6 +392,7 @@ fm_bary.fm_lattice_2d <- function(mesh, loc, crs = NULL, ...) {
         0
     )
 
+  n_loc <- nrow(loc)
   loc <- loc[pre_ok, , drop = FALSE]
   x_idx <- findInterval(loc[, 1L], mesh$x, rightmost.closed = TRUE)
   y_idx <- findInterval(loc[, 2L], mesh$y, rightmost.closed = TRUE)
@@ -401,19 +404,17 @@ fm_bary.fm_lattice_2d <- function(mesh, loc, crs = NULL, ...) {
   )
   x_loc <- (loc[ok, 1] - mesh$x[x_idx[ok]]) / diff(mesh$x)[x_idx[ok]]
   y_loc <- (loc[ok, 2] - mesh$y[y_idx[ok]]) / diff(mesh$y)[y_idx[ok]]
-  simplex_idx <- x_idx + (y_idx - 1L) * (length(mesh$x) - 1L)
-
-  bary <- fm_bary(
-    tibble::tibble(
-      index = simplex_idx,
-      where = cbind(
-        (1 - x_loc) * (1 - y_loc),
-        x_loc * (1 - y_loc),
-        x_loc * y_loc,
-        (1 - x_loc) * y_loc
-      )
-    )
+  index <- rep(NA_integer_, n_loc)
+  where <- matrix(NA_real_, n_loc, 4L)
+  index[pre_ok[ok]] <- x_idx[ok] + (y_idx[ok] - 1L) * (length(mesh$x) - 1L)
+  where[pre_ok[ok], ] <- cbind(
+    (1 - x_loc) * (1 - y_loc),
+    x_loc * (1 - y_loc),
+    x_loc * y_loc,
+    (1 - x_loc) * y_loc
   )
+
+  bary <- fm_bary(tibble::tibble(index = index, where = where))
 
   bary
 }
@@ -429,9 +430,10 @@ fm_bary.fm_lattice_Nd <- function(mesh, loc, ...) {
   d_bary <- 2^d
   if (inherits(loc, "fm_bary")) {
     if (
-      (nrow(loc) > 0) &&
-        (min(loc[["index"]]) < 1L ||
-          max(loc[["index"]]) > prod(mesh$dims - 1L))
+      any(
+        loc[["index"]] < 1L | loc[["index"]] > prod(mesh$dims - 1L),
+        na.rm = TRUE
+      )
     ) {
       warning("Some 'index' information is outside the lattice.")
     }
@@ -451,6 +453,7 @@ fm_bary.fm_lattice_Nd <- function(mesh, loc, ...) {
         0
     )
 
+  n_loc <- nrow(loc)
   loc <- loc[pre_ok, , drop = FALSE]
   x_idx <- do.call(
     cbind,
@@ -507,8 +510,8 @@ fm_bary.fm_lattice_Nd <- function(mesh, loc, ...) {
     B[, k] <- xx
   }
 
-  index <- rep(NA_integer_, nrow(loc))
-  where <- matrix(NA_real_, nrow(loc), d_bary)
+  index <- rep(NA_integer_, n_loc)
+  where <- matrix(NA_real_, n_loc, d_bary)
   index[pre_ok[ok]] <- simplex_idx
   where[pre_ok[ok], ] <- B
 
