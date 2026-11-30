@@ -1,0 +1,11 @@
+test_that("fm_lattice_Nd() gives the same lattice from grid matrices as from axes", {
+  xv <- c(0, 1, 2)
+  yv <- c(0, 5)
+  from_vectors <- fm_lattice_Nd(list(x = xv, y = yv))
+  from_arrays <- fm_lattice_Nd(list(x = matrix(xv, 3, 2), y = matrix(yv, 3, 2, byrow = TRUE)))
+  expect_equal(unname(as.matrix(from_arrays$loc)), unname(as.matrix(from_vectors$loc)))
+  expect_equal(unname(from_arrays$values), unname(from_vectors$values))
+  expect_identical(from_arrays$manifold, from_vectors$manifold)
+  p <- cbind(0.5, 2.5)
+  expect_equal(fm_basis(from_arrays, p), fm_basis(from_vectors, p))
+})
