@@ -1505,83 +1505,74 @@ bool MeshC::LOP(const triangleSetT &t_set) {
 
 typedef std::list<IntPair> BoundaryList;
 
-void prevnext(BoundaryList::iterator &prev, BoundaryList::iterator &curr,
-              BoundaryList::iterator &next) {
-  for (curr--; curr->second == 0; curr--) {
-  };
-  for (curr++; curr->second == 0; curr++) {
-  };
-  next = curr;
-  for (next++; next->second == 0; next++) {
-  };
-  prev = curr;
-  for (prev--; prev->second == 0; prev--) {
-  };
+/* The walks along the two chains of CDTInsertSegment() are cyclic: one step
+   past either end of a chain continues at its other end. The steps take the
+   chain's range [first, last) (begin()/end(), or rbegin()/rend()), so that
+   they never dereference last. (They used to step through end() itself, which
+   is undefined behaviour; it worked because libc++'s and libstdc++'s lists are
+   circular and their end node reads as a zero count, which the walks skip.) */
+template <typename Iter>
+void step_forward(Iter &i, const Iter &first, const Iter &last) {
+  if (++i == last)
+    i = first;
 }
 
-void prev(BoundaryList::iterator &prev, BoundaryList::iterator &curr,
-          BoundaryList::iterator &next) {
-  for (curr--; curr->second == 0; curr--) {
-  };
-  next = curr;
-  for (next++; next->second == 0; next++) {
-  };
-  prev = curr;
-  for (prev--; prev->second == 0; prev--) {
-  };
+template <typename Iter>
+void step_backward(Iter &i, const Iter &first, const Iter &last) {
+  if (i == first)
+    i = last;
+  --i;
 }
 
-void next(BoundaryList::iterator &prev, BoundaryList::iterator &curr,
-          BoundaryList::iterator &next) {
-  for (curr++; curr->second == 0; curr++) {
-  };
+template <typename Iter>
+void prevnext(Iter &prev, Iter &curr, Iter &next, const Iter &first,
+              const Iter &last) {
+  do {
+    step_backward(curr, first, last);
+  } while (curr->second == 0);
+  do {
+    step_forward(curr, first, last);
+  } while (curr->second == 0);
   next = curr;
-  for (next++; next->second == 0; next++) {
-  };
+  do {
+    step_forward(next, first, last);
+  } while (next->second == 0);
   prev = curr;
-  for (prev--; prev->second == 0; prev--) {
-  };
+  do {
+    step_backward(prev, first, last);
+  } while (prev->second == 0);
 }
 
-void prevnext(BoundaryList::reverse_iterator &prev,
-              BoundaryList::reverse_iterator &curr,
-              BoundaryList::reverse_iterator &next) {
-  for (curr--; curr->second == 0; curr--) {
-  };
-  for (curr++; curr->second == 0; curr++) {
-  };
+template <typename Iter>
+void prev(Iter &prev, Iter &curr, Iter &next, const Iter &first,
+          const Iter &last) {
+  do {
+    step_backward(curr, first, last);
+  } while (curr->second == 0);
   next = curr;
-  for (next++; next->second == 0; next++) {
-  };
+  do {
+    step_forward(next, first, last);
+  } while (next->second == 0);
   prev = curr;
-  for (prev--; prev->second == 0; prev--) {
-  };
+  do {
+    step_backward(prev, first, last);
+  } while (prev->second == 0);
 }
 
-void prev(BoundaryList::reverse_iterator &prev,
-          BoundaryList::reverse_iterator &curr,
-          BoundaryList::reverse_iterator &next) {
-  for (curr--; curr->second == 0; curr--) {
-  };
+template <typename Iter>
+void next(Iter &prev, Iter &curr, Iter &next, const Iter &first,
+          const Iter &last) {
+  do {
+    step_forward(curr, first, last);
+  } while (curr->second == 0);
   next = curr;
-  for (next++; next->second == 0; next++) {
-  };
+  do {
+    step_forward(next, first, last);
+  } while (next->second == 0);
   prev = curr;
-  for (prev--; prev->second == 0; prev--) {
-  };
-}
-
-void next(BoundaryList::reverse_iterator &prev,
-          BoundaryList::reverse_iterator &curr,
-          BoundaryList::reverse_iterator &next) {
-  for (curr++; curr->second == 0; curr++) {
-  };
-  next = curr;
-  for (next++; next->second == 0; next++) {
-  };
-  prev = curr;
-  for (prev--; prev->second == 0; prev--) {
-  };
+  do {
+    step_backward(prev, first, last);
+  } while (prev->second == 0);
 }
 
 /*! Alg. 6.2+6.1 */
@@ -1692,14 +1683,14 @@ Dart MeshC::CDTInsertSegment(const DartPair &dp, const DartList &trace,
   i1 = boundary1.rbegin();
   i1_prev = i1;
   i1_next = i1;
-  next(i0_prev, i0, i0_next);
-  next(i1_prev, i1, i1_next);
+  next(i0_prev, i0, i0_next, boundary0.begin(), boundary0.end());
+  next(i1_prev, i1, i1_next, boundary1.rbegin(), boundary1.rend());
 
   /* Go to first edge */
   Dart vd0(d0); /* First dart in edge bundle from current vertex. */
   vd0.orbit2();
   while (i1->first != vd0.vo())
-    next(i1_prev, i1, i1_next);
+    next(i1_prev, i1, i1_next, boundary1.rbegin(), boundary1.rend());
 
   dh = vd0;
 
@@ -1725,7 +1716,7 @@ Dart MeshC::CDTInsertSegment(const DartPair &dp, const DartList &trace,
         bool vd0affected = (dh == vd0); /* vd0 must be updated? */
 
         while (i1->first != dh.vo())
-          next(i1_prev, i1, i1_next);
+          next(i1_prev, i1, i1_next, boundary1.rbegin(), boundary1.rend());
 
         CDTMSG("Before edge swap");
 
@@ -1797,9 +1788,9 @@ Dart MeshC::CDTInsertSegment(const DartPair &dp, const DartList &trace,
         swapable = (vd0.vo() != i0_next->first);
 
         if (swapable && (i0->second >= 0)) {
-          prevnext(i1_prev, i1, i1_next);
+          prevnext(i1_prev, i1, i1_next, boundary1.rbegin(), boundary1.rend());
           while ((i1_prev->second >= 0) && (i1->first != v10))
-            prev(i1_prev, i1, i1_next);
+            prev(i1_prev, i1, i1_next, boundary1.rbegin(), boundary1.rend());
         }
 
         CDTMSG("Have swapped, and tried to update location");
@@ -1821,8 +1812,8 @@ Dart MeshC::CDTInsertSegment(const DartPair &dp, const DartList &trace,
       i1 = boundary1.rbegin();
       i1_prev = i1;
       i1_next = i1;
-      next(i0_prev, i0, i0_next);
-      next(i1_prev, i1, i1_next);
+      next(i0_prev, i0, i0_next, boundary0.begin(), boundary0.end());
+      next(i1_prev, i1, i1_next, boundary1.rbegin(), boundary1.rend());
 
       /* Go to first edge */
       vd0 = d0; /* First dart in edge bundle from current vertex. */
@@ -1831,15 +1822,15 @@ Dart MeshC::CDTInsertSegment(const DartPair &dp, const DartList &trace,
       CDTMSG("Trying to find opposite vertex.");
 
       while (i1->first != vd0.vo())
-        next(i1_prev, i1, i1_next);
+        next(i1_prev, i1, i1_next, boundary1.rbegin(), boundary1.rend());
 
       CDTMSG("Vertex eliminated, start from beginning:");
     } else { /* The vertex was not eliminated, go to next. */
-      next(i0_prev, i0, i0_next);
+      next(i0_prev, i0, i0_next, boundary0.begin(), boundary0.end());
       dh.orbit2(); /* First dart in edge bundle from current vertex. */
       vd0 = dh;
       while (i1->first != vd0.vo())
-        next(i1_prev, i1, i1_next);
+        next(i1_prev, i1, i1_next, boundary1.rbegin(), boundary1.rend());
       CDTMSG("Vertex not eliminated, go to next:");
     }
   }
