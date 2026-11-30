@@ -25,7 +25,30 @@ meant for upstream. This fork is not a separate line of development.
 | `fix/006-predicates-exactinit-never-called` | `exactinit()` never called (most vexing parse), so the predicates are not robust |
 | `fix/007-locator-misses-points-on-edges` | points on edges get zero projector rows |
 | `fix/008-sphere-line-integration-half-arc` | `fm_int()`: line integration weights on the sphere halved |
+| `fix/009-lattice-duplicated-axis-values` | `fm_lattice_2d()`, `fm_lattice_Nd()`: duplicated axis values give an inconsistent lattice |
+| `fix/010-lattice-nd-array-input-transposed` | `fm_lattice_Nd()`: grid-matrix (array) input gives a transposed lattice |
+| `fix/011-lattice-bary-outside-and-na-points` | `fm_bary()`/`fm_basis()` on lattices: wrong rows for outside points, `NA` points dropped |
+| `fix/012-sphere-barycentric-not-continuous` | sphere meshes: barycentric coordinates discontinuous across edges, not inverted by `fm_bary_loc()` |
+| `fix/013-insertnode-checks-first-coordinate-thrice` | `MeshC::insertNode()` checks the first barycentric coordinate three times |
+| `fix/014-quality-spec-after-cutoff-merge` | `quality.spec` limits land on the wrong vertices after `cutoff` merges |
+| `fix/015-max-n-strict-outer-layer` | `fm_mesh_2d_inla()`: a single `max.n.strict` never limits the outer layer |
+| `fix/016-small-coordinates-hang` | refinement never ends for coordinates on a 1e-4 scale (builds on `fix/006`) |
+| `fix/017-one-ulp-segment-hang` | refinement never ends when a segment is too short to split |
+| `fix/018-cdtinsertsegment-list-past-end` | `CDTInsertSegment()`'s chain walks step past the end of a `std::list` |
+| `fix/019-nonconvex-hull-concave-zero` | `fm_nonconvex_hull(concave = 0)`: interior segments, `eps_rel` ignored |
+| `fix/020-segm-split-boundary-flag` | `fm_segm_split()` turns boundary segments into interior ones |
+| `fix/021-contour-helper-group-labels` | `fm_segm_contour_helper()`: closed contours get one group label too few |
+| `fix/022-fm-crs-character-drops-datum` | `fm_crs("EPSG:27700")` loses the datum (about 100 m off) |
+| `fix/023-fm-transform-different-radii-drops-datum` | `fm_transform()` drops the datum shift between ellipsoids of different size |
+| `fix/024-fm-transform-sf-non-points` | `fm_transform()` of `sf` lines, polygons and multipoints ignores oblique and spherical CRSs |
+| `fix/025-fm-evaluator-lattice-crs-units` | `fm_evaluator_lattice(crs = )` misses a planar mesh in another CRS |
 
 Each commit message explains the bug, the fix and the tests. The commits on
 `fixes` are the topic commits applied in order. On `fixes`, the tests of
-001–003 share the new `tests/testthat/test-basis.R`.
+001–003 share the new `tests/testthat/test-basis.R`; those of 009–025 are in
+new test files of their own. `fix/016` holds one commit on top of `fix/006`:
+its scale-invariant Delaunay test needs the robust predicates that 006
+enables. The fixes in 012, 016 and 024 change results beyond the reported
+cases: sphere projector matrices by O(h²) (012), triangulations where an
+in-circle determinant was positive but below 1e-15 (016), and transformations
+of `sf` lines and polygons with oblique or spherical CRSs (024).
