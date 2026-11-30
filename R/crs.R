@@ -2567,7 +2567,58 @@ fm_transform_sf <- function(x, crs, ..., passthrough) {
         )
       )
   } else {
-    x <- sf::st_transform(x, sf::st_crs(crs1))
+    # Transform the vertex coordinates as for points, so that oblique and
+    # spherical CRS objects are handled in the same way; M coordinates are
+    # kept as they are
+    tf <- function(m, has_m) {
+      m <- unclass(m)
+      if (!is.matrix(m)) {
+        m <- matrix(m, nrow = 1)
+      }
+      coord <- fm_transform(
+        m[, seq_len(ncol(m) - has_m), drop = FALSE],
+        crs = crs1,
+        crs0 = crs0,
+        passthrough = passthrough
+      )
+      if (has_m) {
+        coord <- cbind(coord, m[, ncol(m)])
+      }
+      coord
+    }
+    walk <- function(g) {
+      type <- class(g)[2]
+      if (type == "GEOMETRYCOLLECTION") {
+        return(sf::st_geometrycollection(lapply(g, walk)))
+      }
+      has_m <- class(g)[1] %in% c("XYM", "XYZM")
+      tf_g <- function(m) tf(m, has_m)
+      coords <- switch(type,
+        POINT = tf_g(g)[1, ],
+        MULTIPOINT = ,
+        LINESTRING = tf_g(g),
+        POLYGON = ,
+        MULTILINESTRING = lapply(unclass(g), tf_g),
+        MULTIPOLYGON = lapply(unclass(g), function(p) lapply(p, tf_g)),
+        stop("Geometry type '", type, "' is not supported.")
+      )
+      ncoord <- function(e) {
+        if (is.matrix(e)) {
+          ncol(e)
+        } else if (is.list(e)) {
+          if (length(e)) ncoord(e[[1]]) else 2L + has_m
+        } else {
+          length(e)
+        }
+      }
+      the_dim <- if (has_m) {
+        c("XYM", "XYZM")[ncoord(coords) - 2]
+      } else {
+        c("XY", "XYZ")[ncoord(coords) - 1]
+      }
+      structure(coords, class = c(the_dim, type, "sfg"))
+    }
+    x <- sf::st_sfc(lapply(x, walk), crs = sf::st_crs(crs1))
   }
   x
 }
