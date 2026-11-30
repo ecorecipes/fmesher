@@ -1155,7 +1155,7 @@ fm_basis_mesh_1d <- function(
         x_ <- c(x_, x2)
         if (derivatives) {
           x_d1 <- c(x_d1, x2_d1)
-          x_d2 <- c(x_d2, x2_d1)
+          x_d2 <- c(x_d2, x2_d2)
         }
       }
       if (mesh$boundary[2] == "dirichlet") {
@@ -1193,7 +1193,7 @@ fm_basis_mesh_1d <- function(
         x_ <- c(x_, x2)
         if (derivatives) {
           x_d1 <- c(x_d1, x2_d1)
-          x_d2 <- c(x_d2, x2_d1)
+          x_d2 <- c(x_d2, x2_d2)
         }
       }
     }
