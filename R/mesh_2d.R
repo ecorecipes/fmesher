@@ -875,7 +875,7 @@ fm_mesh_2d_inla <- function(
     min.angle <- c(min.angle, min.angle)
   }
   if (length(max.n.strict) < num.layers) {
-    max.n0 <- c(max.n.strict, max.n.strict)
+    max.n.strict <- c(max.n.strict, max.n.strict)
   }
   if (length(max.n) < num.layers) {
     max.n <- c(max.n, max.n)
