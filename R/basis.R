@@ -985,7 +985,7 @@ fm_basis_mesh_1d <- function(
         x.d2.l <- (2 / d2[simplex[, 2]] / d[simplex[, 2]])
       }
       ## Right intervals for each basis function:
-      i.r <- seq_along(simplex[, 1])
+      i.r <- which(bary_ok)
       j.r <- simplex[, 1]
       x.r <- (info$where[, 1] *
         d[simplex[, 2]] /
@@ -996,7 +996,7 @@ fm_basis_mesh_1d <- function(
         x.d2.r <- (2 / d2[simplex[, 1]] / d[simplex[, 2]])
       }
       ## Middle intervals for each basis function:
-      i.m <- seq_along(simplex[, 1])
+      i.m <- which(bary_ok)
       j.m <- simplex[, 1] + 1L
       x.m <- (1 -
         (info$where[, 1] *
