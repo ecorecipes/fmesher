@@ -280,6 +280,9 @@ fm_lattice_2d.default <- function(
     }
 
     # Ensure correct point ordering
+    if (anyDuplicated(x) || anyDuplicated(y)) {
+      stop("The vectors 'x' and 'y' must not contain duplicated values.")
+    }
     x <- sort(unique(x))
     y <- sort(unique(y))
 

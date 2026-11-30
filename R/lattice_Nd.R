@@ -130,6 +130,9 @@ fm_lattice_Nd.list <- function(
       }
     }
     values <- lapply(x, function(xx) sort(unique(xx)))
+    if (any(lengths(values) != dims)) {
+      stop("The x elements must not contain duplicated values.")
+    }
     loc <- expand.grid(values, stringsAsFactors = FALSE)
   }
 
