@@ -34,3 +34,4 @@ _config.yml
 ^\.pre-commit-config\.yaml$
 ^\.positai$
 ^\.claude$
+^FORK\.md$
