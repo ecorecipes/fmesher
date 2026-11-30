@@ -153,7 +153,7 @@ fm_fem.fm_mesh_1d <- function(mesh, order = 2, ...) {
   } else if (mesh$degree == 2) {
     if (mesh$cyclic) {
       knots1 <- mesh$loc
-      knots2 <- c(mesh$loc[-1], mesh$interval[2])
+      knots2 <- c(mesh$loc[-1], mesh$loc[1] + diff(mesh$interval))
     } else {
       knots1 <- mesh$loc[-mesh$n]
       knots2 <- mesh$loc[-1]
