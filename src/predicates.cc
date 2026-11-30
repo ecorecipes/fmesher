@@ -4188,7 +4188,7 @@ public:
   exactinit_t(void) { exactinit(); };
 };
 
-exactinit_t exactinit_init();
+static exactinit_t exactinit_init;
 
 } // namespace predicates
 } // namespace fmesh
