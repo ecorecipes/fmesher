@@ -992,7 +992,7 @@ fm_basis_mesh_1d <- function(
         d2[simplex[, 1]] *
         info$where[, 1])
       if (derivatives) {
-        x.d1.r <- -(2 / d2[simplex[, 2]] * info$where[, 1])
+        x.d1.r <- -(2 / d2[simplex[, 1]] * info$where[, 1])
         x.d2.r <- (2 / d2[simplex[, 1]] / d[simplex[, 2]])
       }
       ## Middle intervals for each basis function:
