@@ -76,6 +76,8 @@ public:
   };
   void insert(const Dart &d); /*!< Insert dart if not existing. */
   void erase(const Dart &d);  /*!< Remove dart if existing. */
+  void eraseQ(const Dart &d);
+  /*!< Remove dart from the quality set only, if existing. */
   int count() const { return darts_.size(); };
   int countQ() const { return darts_quality_.size(); };
   bool empty() const { return darts_.empty(); };
