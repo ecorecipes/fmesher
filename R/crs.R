@@ -737,7 +737,12 @@ fm_crs.character <- function(x, ..., units = NULL, oblique = NULL) {
   # Borrowing from the sf::CRS_from_crs code:
   x <- y$proj4string
   if (!is.na(x) && !identical(x, y$input)) {
-    y <- sf::st_crs(x, ...)
+    y_proj4 <- sf::st_crs(x, ...)
+    # A PROJ.4 string cannot carry every datum; only use it when it
+    # describes the same CRS
+    if (isTRUE(y_proj4 == y)) {
+      y <- y_proj4
+    }
   }
   if (!is.null(oblique)) {
     fm_crs_oblique(y) <- oblique
