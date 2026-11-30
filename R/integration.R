@@ -1631,7 +1631,7 @@ fm_int_mesh_2d_lines <- function(
       w <- rowSums((ep - sp)^2)^0.5
 
       radius <- mean(rowSums(domain$loc^2)^0.5)
-      w <- asin(pmin(1, pmax(-1, w / 2))) * radius
+      w <- 2 * asin(pmin(1, pmax(-1, w / 2))) * radius
       ips <- ips * (radius / rowSums(ips^2)^0.5)
     } else {
       ips <- (sp + ep) / 2
