@@ -57,6 +57,40 @@ test_that("Basic 1d FEM works", {
 })
 
 
+test_that("Cyclic 1d FEM covers the whole period", {
+  for (degree in 0:2) {
+    mesh <- fm_mesh_1d(
+      c(0.5, 1.2, 2, 2.8),
+      interval = c(0, 3.5),
+      degree = degree,
+      boundary = "cyclic"
+    )
+    fem <- fm_fem(mesh)
+    expect_equal(sum(fem$c0), 3.5)
+    expect_equal(sum(fem$c1), 3.5)
+  }
+
+  # Rotating the knots along the period should not change the matrices
+  mesh <- fm_mesh_1d(
+    c(0.5, 1.2, 2, 2.8),
+    interval = c(0, 3.5),
+    degree = 2,
+    boundary = "cyclic"
+  )
+  mesh0 <- fm_mesh_1d(
+    c(0, 0.7, 1.5, 2.3),
+    interval = c(0, 3.5),
+    degree = 2,
+    boundary = "cyclic"
+  )
+  fem <- fm_fem(mesh)
+  fem0 <- fm_fem(mesh0)
+  for (name in names(fem0)) {
+    expect_equal(as.matrix(fem[[name]]), as.matrix(fem0[[name]]))
+  }
+})
+
+
 test_that("Basic fm_collect FEM works", {
   mesh1 <- fmexample$mesh
   fm_crs(mesh1) <- fm_crs("longlat_globe")
