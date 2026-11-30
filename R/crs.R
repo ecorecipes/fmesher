@@ -2357,6 +2357,28 @@ fm_transform.NULL <- function(x, crs, ...) {
 }
 
 
+# Internal: is the ellipsoid of a crs a sphere (inverse flattening 0)?
+fm_crs_is_spherical <- function(crs) {
+  wt <- fm_wkt_as_wkt_tree(fm_wkt(crs))
+  find <- function(wt) {
+    if (!is.list(wt)) {
+      return(NULL)
+    }
+    if (identical(wt[["label"]], "ELLIPSOID")) {
+      return(wt)
+    }
+    for (item in wt[["params"]]) {
+      found <- find(item)
+      if (!is.null(found)) {
+        return(found)
+      }
+    }
+    NULL
+  }
+  ellipsoid <- find(wt)
+  !is.null(ellipsoid) && (as.numeric(ellipsoid[["params"]][[3]]) == 0)
+}
+
 fm_transform_raw <- function(x, from, to) {
   adjust_input <- function(x, crs) {
     if (
@@ -2422,7 +2444,10 @@ fm_transform.matrix <- function(x, crs, ..., passthrough = FALSE, crs0 = NULL) {
   #  }
   sphere_radius_0 <- fm_crs_get_ellipsoid_radius(crs0)
   sphere_radius_1 <- fm_crs_get_ellipsoid_radius(crs1)
-  different_radii <- (sphere_radius_0 != sphere_radius_1)
+  # PROJ handles changes between ellipsoidal Earth models itself, including
+  # datum shifts; only rescale through the unit sphere when a sphere is involved
+  different_radii <- (sphere_radius_0 != sphere_radius_1) &&
+    (fm_crs_is_spherical(crs0) || fm_crs_is_spherical(crs1))
   longlat_norm <- fm_crs("longlat_norm")
   longlat_0 <- fm_crs_set_ellipsoid_radius(longlat_norm, sphere_radius_0)
   longlat_1 <- fm_crs_set_ellipsoid_radius(longlat_norm, sphere_radius_1)
