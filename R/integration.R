@@ -999,18 +999,29 @@ fm_int.fm_mesh_1d <- function(
         ))
       } else {
         nsub <- int.args[["nsub1"]]
+        if (isTRUE(domain$cyclic)) {
+          # Include the interval wrapping round from the last knot
+          knots <- c(domain$loc, domain$loc[1] + diff(domain$interval))
+        } else {
+          knots <- domain$loc
+        }
+        n_seg <- length(knots) - 1L
         u <- rep(
           (seq_len(nsub) - 0.5) / nsub,
-          domain$n - 1
+          n_seg
         )
         int_loc <-
-          domain$loc[rep(seq_len(domain$n - 1), each = nsub)] *
+          knots[rep(seq_len(n_seg), each = nsub)] *
           (1 - u) +
-          domain$loc[rep(seq_len(domain$n - 1) + 1, each = nsub)] * u
+          knots[rep(seq_len(n_seg) + 1, each = nsub)] * u
         int_w <-
-          (domain$loc[rep(seq_len(domain$n - 1) + 1, each = nsub)] -
-            domain$loc[rep(seq_len(domain$n - 1), each = nsub)]) /
+          (knots[rep(seq_len(n_seg) + 1, each = nsub)] -
+            knots[rep(seq_len(n_seg), each = nsub)]) /
           nsub
+        if (isTRUE(domain$cyclic)) {
+          int_loc <- domain$interval[1] +
+            (int_loc - domain$interval[1]) %% diff(domain$interval)
+        }
 
         if (isTRUE(domain$cyclic) && (subsampler[1] > subsampler[2])) {
           inside <- (int_loc < min(subsampler)) |
