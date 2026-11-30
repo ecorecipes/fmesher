@@ -157,7 +157,7 @@ fm_segm_contour_helper <- function(
     offset <- nrow(loc)
     loc <- rbind(loc, curve.loc)
     idx <- rbind(idx, curve.idx + offset)
-    grp <- c(grp, rep(level2grp(curves[[k]]$level), curve.n - 1L))
+    grp <- c(grp, rep(level2grp(curves[[k]]$level), nrow(curve.idx)))
   }
 
   fm_segm(loc = loc, idx = idx, grp = grp, is.bnd = FALSE, crs = crs)
