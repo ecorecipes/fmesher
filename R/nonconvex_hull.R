@@ -428,7 +428,14 @@ fm_nonconvex_hull_fm <- function(
     concave <- -concave * approx.diam
   }
   if (concave == 0) {
-    return(fm_nonconvex_hull_fm_basic(x, convex, resolution, eps, crs = crs))
+    return(fm_nonconvex_hull_fm_basic(
+      x,
+      convex,
+      resolution,
+      eps,
+      eps_rel = eps_rel,
+      crs = crs
+    ))
   }
 
   ex <- convex + concave
@@ -518,6 +525,7 @@ fm_nonconvex_hull_fm_basic <- function(
   convex = -0.15,
   resolution = 40,
   eps = NULL,
+  eps_rel = NULL,
   crs = fm_crs(x)
 ) {
   stopifnot(!is.null(x))
@@ -594,8 +602,10 @@ fm_nonconvex_hull_fm_basic <- function(
     levels = c(1),
     positive = FALSE,
     eps = eps,
+    eps_rel = eps_rel,
     crs = crs
   )
+  fm_is_bnd(segm) <- TRUE
   segm
 }
 
