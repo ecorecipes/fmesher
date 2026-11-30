@@ -348,9 +348,16 @@ fm_evaluator_lattice.fm_mesh_2d <- function(
   } else {
     lim <- fm_crs_bounds(crs)
     if (fm_manifold(mesh, "R2")) {
+      # The mesh range in the coordinates of the lattice crs
+      loc <- fm_transform(
+        mesh$loc[, 1:2, drop = FALSE],
+        crs = crs,
+        crs0 = mesh$crs,
+        passthrough = TRUE
+      )
       lim0 <- list(
-        xlim = if (is.null(xlim)) range(mesh$loc[, 1]) else xlim,
-        ylim = if (is.null(ylim)) range(mesh$loc[, 2]) else ylim
+        xlim = if (is.null(xlim)) range(loc[, 1], na.rm = TRUE) else xlim,
+        ylim = if (is.null(ylim)) range(loc[, 2], na.rm = TRUE) else ylim
       )
       lim$xlim[1] <- max(lim$xlim[1], lim0$xlim[1])
       lim$xlim[2] <- min(lim$xlim[2], lim0$xlim[2])
