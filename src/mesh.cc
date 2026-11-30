@@ -1183,7 +1183,10 @@ bool Dart::circumcircleOK(void) const {
   //    FMLOG("circumcircleOK? " << *this << endl);
   //    FMLOG("  result0 = "
   //	      << std::scientific << inCircumcircle(M_->S_[v]) << endl);
-  if (inCircumcircle(M_->S_[v]) <= MESH_EPSILON)
+  /* The sign of the (robust) in-circle test: an absolute tolerance would
+     depend on the scale of the coordinates (the determinant is of the
+     fourth degree in them), and below about 1e-4 accept every edge. */
+  if (inCircumcircle(M_->S_[v]) <= 0.0)
     return true;
   /* For symmetric robusness, check with the reverse dart as well: */
   dh = *this;
@@ -1193,7 +1196,7 @@ bool Dart::circumcircleOK(void) const {
   dh.orbit1();
   //    FMLOG("  result1 = "
   //	      << std::scientific << dh.inCircumcircle(M_->S_[v]) << endl);
-  return (dh.inCircumcircle(M_->S_[v]) <= MESH_EPSILON);
+  return (dh.inCircumcircle(M_->S_[v]) <= 0.0);
 }
 
 /*! \brief Swap an edge
