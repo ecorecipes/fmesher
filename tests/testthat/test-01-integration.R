@@ -359,6 +359,18 @@ test_that("Globe polygon integration", {
 })
 
 
+test_that("Sphere line integration", {
+  mesh <- fm_rcdt_2d_inla(globe = 3)
+
+  # A quarter of the equator, of length pi / 2 on the unit sphere
+  theta <- seq(0, pi / 2, length.out = 50)
+  line <- sf::st_sfc(sf::st_linestring(cbind(cos(theta), sin(theta), 0)))
+
+  ips <- fm_int(mesh, samplers = line)
+  expect_equal(sum(ips$weight), pi / 2)
+})
+
+
 test_that("fm_int for linestring coinciding with mesh edges", {
   sc <- 1
   bnd <- fm_segm(
