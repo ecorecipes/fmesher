@@ -310,7 +310,7 @@ fm_segm_split <- function(x, grp = NULL, grp.default = 0L) {
         loc = x[["loc"]],
         idx = x[["idx"]][keep, , drop = FALSE],
         grp = rep(g, sum(keep)),
-        is.bnd = x[["is.bnd"]],
+        is.bnd = all(x[["is.bnd"]][keep]),
         crs = fm_crs(x)
       )
     }
