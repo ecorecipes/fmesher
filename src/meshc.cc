@@ -2229,7 +2229,7 @@ bool MeshC::buildRCDT() {
       if (insertNode(addVertex(c), dh).isnull()) {
         FMLOG("Big triangle elimination failed failed" << endl);
         M_->removeLastVertex(); /* Failed to add to graph, so delete it. */
-        skinny_.erase(dh);      /* Hope we don't fall into infinite loop. */
+        big_.erase(dh); /* Not retried until the mesh around it changes. */
         //	  return false;
         continue;
       }
