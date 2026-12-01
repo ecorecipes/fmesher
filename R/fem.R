@@ -220,8 +220,10 @@ fm_fem.fm_mesh_1d <- function(mesh, order = 2, ...) {
 #' @param aniso If non-NULL, a `list(gamma, v)`. Calculates anisotropic
 #'   structure matrices (in addition to the regular) for \eqn{\gamma}{gamma} and
 #'   \eqn{v}{v} for an anisotropic operator \eqn{\nabla\cdot H \nabla}{div H
-#'   grad}, where \eqn{H=\gamma I + v v^\top}{H = gamma I + v v'}. Currently
-#'   (2023-08-05) the fields need to be given per vertex.
+#'   grad}, where \eqn{H=\gamma^2 I + v v^\top}{H = gamma^2 I + v v'} (so
+#'   \eqn{\gamma^2}{gamma^2} is the \eqn{\gamma}{gamma} of Fuglstad et al.,
+#'   2015, Statistica Sinica 25, 115-133). Currently (2023-08-05) the fields
+#'   need to be given per vertex.
 #' @returns `fm_fem.fm_mesh_2d`: A list with elements `c0`, `c1`, `cc`, `g1`,
 #'   `va`, `ta`, and more if `order > 1`. When `aniso` is non-NULL, also
 #'   `g1aniso` matrices, etc. The `cc` matrix is meant to be used for precision
