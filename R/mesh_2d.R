@@ -436,7 +436,7 @@ fm_rcdt_2d_inla <- function(
     loc.bnd <- matrix(0.0, 0, 3)
   } else {
     if (is.numeric(boundary)) {
-      boundary <- fm_nonconvex_hull(loc, convex = boundary)
+      boundary <- fm_nonconvex_hull(loc, convex = boundary, format = "fm")
     } else {
       boundary <- fm_as_segm(boundary)
     }
