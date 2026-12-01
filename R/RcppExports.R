@@ -178,7 +178,8 @@ fmesher_spherical_harmonics <- function(loc, max_order, rot_inv) {
 #' @param aniso If non-NULL, a `list(gamma, v)`. Calculates anisotropic structure
 #' matrices (in addition to the regular) for \eqn{\gamma}{gamma} and \eqn{v}{v} for
 #' an anisotropic operator \eqn{\nabla\cdot H \nabla}{div H grad}, where
-#' \eqn{H=\gamma I + v v^\top}{H = gamma I + v v'}.
+#' \eqn{H=\gamma^2 I + v v^\top}{H = gamma^2 I + v v'} (so \eqn{\gamma^2}{gamma^2}
+#' is the \eqn{\gamma}{gamma} of Fuglstad et al., 2015, Statistica Sinica 25, 115-133).
 #' Currently (2023-08-05) the fields need to be given per vertex.
 #' @param options list of triangulation options (`sphere_tolerance`)
 #' @examples
