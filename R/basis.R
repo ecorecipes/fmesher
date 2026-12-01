@@ -649,7 +649,8 @@ fm_raw_basis <- function(
           fm_basis(mesh1x, mesh$loc[, 1])
         )
     } else if (identical(mesh$manifold, "S2")) {
-      loc <- mesh$loc
+      # Make sure we have radius-1 coordinates
+      loc <- mesh$loc / rowSums(mesh$loc^2)^0.5
       uniform.lat <- identical(knot.placement, "uniform.latitude")
       degree <- max(0L, min(n - 1L, degree))
       basis <- fmesher_spherical_bsplines1(
