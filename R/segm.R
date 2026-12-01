@@ -374,7 +374,7 @@ fm_segm.fm_mesh_2d <- function(x, boundary = TRUE, grp = NULL, ...) {
   extract_segments(
     mesh.loc = x[["loc"]],
     segm = segm,
-    grp = NULL,
+    grp = grp,
     is.bnd = boundary,
     crs = fm_crs(x)
   )
