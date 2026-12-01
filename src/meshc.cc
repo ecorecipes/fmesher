@@ -637,11 +637,14 @@ Dart MeshC::bisectEdgeDelaunay(const Dart &d) {
       Vec::scale(s, s0, 1. - beta);
       Vec::accum(s, s1, beta);
       break;
-    case Mesh::Mtype::Sphere:
-      Vec::scale(s, s0, std::sin((1. - beta) * l01) / l01);
-      Vec::accum(s, s1, std::sin(beta * l01) / l01);
+    case Mesh::Mtype::Sphere: {
+      /* l01 is the arc length; the interpolation needs the angle. */
+      double theta = l01 / M_->sphere_radius();
+      Vec::scale(s, s0, std::sin((1. - beta) * theta) / theta);
+      Vec::accum(s, s1, std::sin(beta * theta) / theta);
       Vec::rescale(s, M_->sphere_radius() / Vec::length(s));
       break;
+    }
     }
   } else {
     Vec::sum(s, M_->S(v0), M_->S(v1));
