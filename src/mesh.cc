@@ -1039,7 +1039,7 @@ double Mesh::edgeIntersection(const Point &s00, const Point &s01,
   c.accum(e1, beta);
 
   if (type_ == Mesh::Mtype::Sphere) {
-    Vec::rescale(c, 1. / Vec::length(c));
+    Vec::rescale(c, sphere_radius_ / Vec::length(c));
     beta = s10.angle(c) / s10.angle(s11);
   }
 
