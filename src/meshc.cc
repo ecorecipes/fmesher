@@ -927,7 +927,7 @@ bool MeshC::CETsphere(int sides, double margin) {
   FMLOG("diameter = " << diameter << endl);
   FMLOG("margin = " << margin << endl);
 
-  if (diameter + 2 * margin + margin >= M_PI / R) {
+  if (diameter + 2 * margin + margin >= M_PI * R) {
     /* The whole sphere needs to be covered. */
     FMLOG("Cover the whole sphere." << endl);
 
