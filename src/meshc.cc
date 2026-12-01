@@ -760,6 +760,20 @@ Dart MeshC::insertNode(int v, const Dart &ed) {
     return td;
   }
   td = Dart(*M_, td.t());
+  if (M_->type() == Mesh::Mtype::Sphere) {
+    /* On the sphere, the barycentric coordinates of a copy of a vertex need
+       not be exactly 0, so the pattern test below would take it for a point
+       on an edge and insert it. */
+    const Point &s = M_->S(v);
+    for (int i = 0; i < 3; i++) {
+      const Point &sv = M_->S(M_->TV(td.t())[i]);
+      if ((sv[0] == s[0]) && (sv[1] == s[1]) && (sv[2] == s[2])) {
+        FMLOG("ERROR: Attempt to add a duplicate point in triangle " << td
+                                                                     << endl);
+        return Dart();
+      }
+    }
+  }
   Point bary;
   M_->barycentric(td, M_->S(v), bary);
   if ((bary[0] < -1000 * MESH_EPSILON) || (bary[1] < -1000 * MESH_EPSILON) ||
