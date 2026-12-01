@@ -1,0 +1,10 @@
+test_that("fm_rcdt_2d_inla(boundary = <number>) uses the non-convex hull of loc", {
+  skip_if_not_installed("splancs")
+  set.seed(1)
+  pts <- matrix(runif(40), ncol = 2)
+  mesh <- fm_rcdt_2d_inla(loc = pts, boundary = 0.1)
+  hull <- fm_nonconvex_hull(pts, convex = 0.1, format = "fm")
+  mesh_hull <- fm_rcdt_2d_inla(loc = pts, boundary = hull)
+  expect_identical(mesh$loc, mesh_hull$loc)
+  expect_identical(mesh$graph$tv, mesh_hull$graph$tv)
+})
