@@ -42,6 +42,12 @@ fm_matern_precision <- function(x, alpha, rho, sigma) {
   mesh <- x
   d <- fm_manifold_dim(mesh)
   nu <- alpha - d / 2
+  if (nu <= 0) {
+    stop(
+      "'alpha' = ", alpha, " gives nu = alpha - dim / 2 = ", nu, " on a ",
+      d, "-dimensional mesh; nu must be positive."
+    )
+  }
   kappa <- sqrt(8 * nu) / rho
   scaling <- gamma(nu) / gamma(alpha) / (4 * pi)^(d / 2) / kappa^(2 * nu)
 
