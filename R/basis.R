@@ -829,7 +829,7 @@ fm_basis_mesh_1d <- function(
         j_prev <- j_ - 1L
         j_next <- j_ + 1L
         ok <- (j_prev >= 1L) & (j_next <= mesh$n)
-        dist <- mesh$loc[j_next] - mesh$loc[j_prev]
+        dist <- mesh$loc[j_next[ok]] - mesh$loc[j_prev[ok]]
       }
       i_d <- c(i_[ok], i_[ok])
       j_d <- c(j_prev[ok], j_next[ok])
