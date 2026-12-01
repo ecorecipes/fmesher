@@ -42,10 +42,11 @@ meant for upstream. This fork is not a separate line of development.
 | `fix/023-fm-transform-different-radii-drops-datum` | `fm_transform()` drops the datum shift between ellipsoids of different size |
 | `fix/024-fm-transform-sf-non-points` | `fm_transform()` of `sf` lines, polygons and multipoints ignores oblique and spherical CRSs |
 | `fix/025-fm-evaluator-lattice-crs-units` | `fm_evaluator_lattice(crs = )` misses a planar mesh in another CRS |
+| `fix/026-rcdt-numeric-boundary-sf-hull` | `fm_rcdt_2d_inla(boundary = <number>)` fails with "Not a matrix." |
 
 Each commit message explains the bug, the fix and the tests. The commits on
 `fixes` are the topic commits applied in order. On `fixes`, the tests of
-001–003 share the new `tests/testthat/test-basis.R`; those of 009–025 are in
+001–003 share the new `tests/testthat/test-basis.R`; those of 009–026 are in
 new test files of their own. `fix/016` holds one commit on top of `fix/006`:
 its scale-invariant Delaunay test needs the robust predicates that 006
 enables. The fixes in 012, 016 and 024 change results beyond the reported
