@@ -485,6 +485,7 @@ fm_mesh_intersection <- function(mesh, poly) {
     fm_is_within(loc_tri, mesh_poly)
   if (any(ok_tri)) {
     mesh_subset <- fm_subset(mesh_joint_cover, which(ok_tri))
+    fm_crs(mesh_subset) <- fm_crs(mesh)
   } else {
     mesh_subset <- NULL
   }
