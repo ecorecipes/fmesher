@@ -55,11 +55,14 @@ meant for upstream. This fork is not a separate line of development.
 | `fix/036-segm-mesh-grp-ignored` | `fm_segm(<fm_mesh_2d>, grp = )` ignores `grp` |
 | `fix/037-sphere-line-weights-wgs84-km` | `fm_int()`: line weights with a CRS on a sphere mesh are km on the WGS 84 ellipsoid |
 | `fix/038-cdt-split-segment-absolute-tolerance` | constraint insertion tests for vertices on a segment with an absolute tolerance: `fm_mesh_intersection()` never finishes for coordinates in the thousands or on a globe mesh |
+| `fix/039-cyclic-bary-loc-wrap` | `fm_bary_loc()` on a cyclic 1-D mesh ends the interval that wraps round at the first knot instead of one period later |
+| `fix/040-collect-points-in-no-space` | `fm_bary()` on an `fm_collect()` space fails for points in no space; `fm_basis()` gives other points' rows for `NA` or unknown indices |
 
 Each commit message explains the bug, the fix and the tests. The commits on
 `fixes` are the topic commits applied in order. On `fixes`, the tests of
-001–003 share the new `tests/testthat/test-basis.R`; those of 009–038 are in
-new test files of their own. `fix/016` holds one commit on top of `fix/006`:
+001–003 share the new `tests/testthat/test-basis.R`, 039 and 040 add theirs to
+`tests/testthat/test-barycentric.R`, and those of 009–038 are in new test files
+of their own. `fix/016` holds one commit on top of `fix/006`:
 its scale-invariant Delaunay test needs the robust predicates that 006
 enables. The fixes in 012, 016 and 024 change results beyond the reported
 cases: sphere projector matrices by O(h²) (012), triangulations where an
