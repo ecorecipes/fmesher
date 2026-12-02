@@ -6,6 +6,7 @@
  *  obtain one at https://mozilla.org/MPL/2.0/.
  */
 
+#include <algorithm>
 #include <cmath>
 #include <cstddef>
 #include <cstring>
@@ -1876,21 +1877,36 @@ int MeshC::CDTSplitSegment(const DartPair &dp, const DartList &trace) {
   bool split(false);
   double delta;
   int dhv1;
+  /* A vertex is on the segment's line if inLeftHalfspace() is at most
+     MESH_EPSILON times the segment's length (in the plane; |s0 x s1| on the
+     sphere) times the size of the coordinates, that is, if its distance from
+     the line is within rounding of the coordinates: an absolute bound would
+     depend on the scale of the coordinates. */
+  const Point s0(M_->S(v0));
+  const Point s1(M_->S(v1));
+  Point e;
+  if (M_->type() == Mesh::Mtype::Sphere) {
+    Vec::cross(e, s0, s1);
+  } else {
+    Vec::diff(e, s1, s0);
+  }
+  const double tolerance = MESH_EPSILON * Vec::length(e) *
+                           std::max(Vec::length(s0), Vec::length(s1));
   for (const auto& i : trace) {
     dh = i;
     FMLOG("Testing edge for interference: " << dh << endl)
 
     FMLOG("Testing vertex for interference: " << dh.v() << endl);
-    delta = M_->inLeftHalfspace(M_->S(v0), M_->S(v1), M_->S(dh.v()));
-    split = ((delta >= -MESH_EPSILON) & (delta <= MESH_EPSILON));
+    delta = M_->inLeftHalfspace(s0, s1, M_->S(dh.v()));
+    split = ((delta >= -tolerance) & (delta <= tolerance));
 
     if (!split) {
       /* Test the other edge vertex. */
       dh.orbit2();
       dhv1 = dh.v();
       FMLOG("Testing vertex for interference: " << dhv1 << endl);
-      delta = M_->inLeftHalfspace(M_->S(v0), M_->S(v1), M_->S(dhv1));
-      split = ((delta >= -MESH_EPSILON) & (delta <= MESH_EPSILON));
+      delta = M_->inLeftHalfspace(s0, s1, M_->S(dhv1));
+      split = ((delta >= -tolerance) & (delta <= tolerance));
 
       if (!split) {
         dh.orbit2rev();
