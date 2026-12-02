@@ -14,6 +14,12 @@ meant for upstream. This fork is not a separate line of development.
 * `fix/NNN-slug` branches each hold one commit on top of upstream `devel`: the
   fix for one bug, with its tests. Each corresponds to one upstream report, and
   can become a pull request on its own.
+* `reference` is `fixes` without the fixes for 006 and 016, which make the
+  geometric predicates robust and scale-free and so change meshes. It is the
+  build that IntegratedNestedLaplaceApproximation.jl's reference outputs come
+  from (its `INLACompat` numerics follow it): that package keeps fmesher's
+  in-circle tolerance for its default meshes, with exact predicates as an
+  option. It is rebuilt from `fixes` whenever `fixes` changes.
 
 | Topic branch | Bug |
 |---|---|
