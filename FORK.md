@@ -21,6 +21,20 @@ meant for upstream. This fork is not a separate line of development.
   in-circle tolerance for its default meshes, with exact predicates as an
   option. It is rebuilt from `fixes` whenever `fixes` changes.
 
+  016 also holds a fix that does not touch the predicates: a big triangle
+  whose refinement point cannot be inserted is erased from the queue of
+  skinny triangles (empty at that point) instead of the queue of big ones,
+  so it is retried for ever. `reference` leaves that out too. On its own
+  (tested on `reference`, not pushed) it changes none of those 53 meshes,
+  but it does not make small coordinates work: with fmesher's in-circle
+  tolerance the triangulation is never made Delaunay, so on the points of
+  report 016 on a 1e-4 scale the refinement, instead of repeating one
+  triangle, adds vertices without end (stopping only at `max.n`, with edges
+  still 7 times `max.edge`; 107 vertices with all of 016). A hang that holds
+  its memory becomes one that grows it, so `reference` keeps the hang, which
+  IntegratedNestedLaplaceApproximation.jl reports as an error suggesting
+  exact predicates.
+
 | Topic branch | Bug |
 |---|---|
 | `fix/001-degree2-free-clamped-second-derivative` | `fm_basis()`: degree-2 free clamped `d2A` uses first derivatives |
