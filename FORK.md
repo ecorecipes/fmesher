@@ -48,10 +48,16 @@ meant for upstream. This fork is not a separate line of development.
 | `fix/029-matern-precision-nu-zero` | `fm_matern_precision(alpha = 1)` on a 2-D mesh gives a dense NaN matrix |
 | `fix/030-fem-aniso-gamma-squared` | `fm_fem(aniso = )` documents H = γI + vvᵀ but computes γ²I + vvᵀ (documentation fixed) |
 | `fix/031-mesh-intersection-drops-crs` | `fm_mesh_intersection()` drops the mesh's CRS |
+| `fix/032-cetsphere-cap-limit-radius` | on a sphere of radius R, the enclosure compares the points' cap with π/R instead of πR |
+| `fix/033-bisect-offcentre-arc-length-angle` | off-centre segment splits on the sphere take the arc length for the angle |
+| `fix/034-edge-intersection-unit-sphere` | crossings of arcs (`fm_split_lines()`, crossing segments) land on the unit sphere |
+| `fix/035-sphere-steiner-point-duplicates` | on the sphere, refinement inserts copies of a vertex for ever |
+| `fix/036-segm-mesh-grp-ignored` | `fm_segm(<fm_mesh_2d>, grp = )` ignores `grp` |
+| `fix/037-sphere-line-weights-wgs84-km` | `fm_int()`: line weights with a CRS on a sphere mesh are km on the WGS 84 ellipsoid |
 
 Each commit message explains the bug, the fix and the tests. The commits on
 `fixes` are the topic commits applied in order. On `fixes`, the tests of
-001–003 share the new `tests/testthat/test-basis.R`; those of 009–031 are in
+001–003 share the new `tests/testthat/test-basis.R`; those of 009–037 are in
 new test files of their own. `fix/016` holds one commit on top of `fix/006`:
 its scale-invariant Delaunay test needs the robust predicates that 006
 enables. The fixes in 012, 016 and 024 change results beyond the reported
