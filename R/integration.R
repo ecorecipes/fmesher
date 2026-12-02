@@ -1649,27 +1649,18 @@ fm_int_mesh_2d_lines <- function(
       w <- rowSums((ep - sp)^2)^0.5
     }
   } else {
-    # Has CRS
-    longlat.crs <- fm_crs("longlat_globe")
+    # Has CRS: segm is in the mesh's geocentric CRS; measure the arcs on the
+    # mesh's sphere, in the mesh's units
     geocentric.crs <- fm_crs("sphere")
-    segm3d <- fm_transform(segm, crs = geocentric.crs, crs0 = target_crs)
     sp3d <- segm$loc[segm$idx[, 1], , drop = FALSE]
     ep3d <- segm$loc[segm$idx[, 2], , drop = FALSE]
     mp3d <- (sp3d + ep3d) / rowSums((sp3d + ep3d)^2)^0.5
 
     ips <- fm_transform(mp3d, crs = target_crs, crs0 = geocentric.crs)
-    w <- sp::spDists(
-      fm_transform(sp3d, crs = longlat.crs, crs0 = geocentric.crs)[,
-        1:2,
-        drop = FALSE
-      ],
-      fm_transform(ep3d, crs = longlat.crs, crs0 = geocentric.crs)[,
-        1:2,
-        drop = FALSE
-      ],
-      diagonal = TRUE,
-      longlat = TRUE
-    )
+    sp3d <- sp3d / rowSums(sp3d^2)^0.5
+    ep3d <- ep3d / rowSums(ep3d^2)^0.5
+    radius <- mean(rowSums(domain$loc^2)^0.5)
+    w <- 2 * asin(pmin(1, rowSums((ep3d - sp3d)^2)^0.5 / 2)) * radius
   }
 
   # Wrap everything up and perform projection according to distance and given
