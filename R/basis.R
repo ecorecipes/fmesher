@@ -320,7 +320,7 @@ fm_basis.fm_collect <- function(x, loc, weights = NULL, ..., full = FALSE) {
   proj <- lapply(
     idx,
     function(k) {
-      sub_rows <- loc_index == k
+      sub_rows <- which(loc_index == k)
       loc_subset <- loc[sub_rows, , drop = FALSE]
       if (inherits(x[["fun_spaces"]][[k]], "fm_collect")) {
         loc_subset$index <- loc_subset$index[, -1, drop = FALSE]
