@@ -959,9 +959,20 @@ fm_bary_loc.fm_mesh_1d <- function(mesh, bary = NULL, ..., format = NULL) {
       loc[ok] <- mesh$loc[bary$index[ok]]
     } else {
       simplex <- fm_bary_simplex(mesh, bary = bary[ok, ])
+      loc2 <- mesh$loc[simplex[, 2L]]
+      if (isTRUE(mesh$cyclic)) {
+        # The last interval of a cyclic mesh wraps round, from the last knot
+        # to the first knot one period later.
+        wrap <- simplex[, 2L] < simplex[, 1L]
+        loc2[wrap] <- if (mesh$loc[1L] == mesh$interval[1L]) {
+          mesh$interval[2L]
+        } else {
+          mesh$loc[1L] + diff(mesh$interval)
+        }
+      }
       loc[ok] <- (mesh$loc[simplex[, 1L]] *
         bary$where[ok, 1] +
-        mesh$loc[simplex[, 2L]] * bary$where[ok, 2])
+        loc2 * bary$where[ok, 2])
     }
   }
   loc

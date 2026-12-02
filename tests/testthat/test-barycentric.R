@@ -60,3 +60,25 @@ test_that("point location", {
     loc
   )
 })
+
+test_that("cyclic 1D barycentric locations wrap to the end of the period", {
+  loc <- c(0.5, 4, 7, 7.5)
+  for (degree in c(1, 2)) {
+    mesh <- fm_mesh_1d(
+      c(0, 1, 3, 6),
+      interval = c(0, 8),
+      boundary = "cyclic",
+      degree = degree
+    )
+    expect_equal(fm_bary_loc(mesh, fm_bary(mesh, loc)), loc)
+  }
+
+  # With the first knot inside the interval, the wrapping interval ends one
+  # period after the first knot.
+  mesh <- fm_mesh_1d(c(1, 3, 6), interval = c(0, 8), boundary = "cyclic")
+  expect_equal(
+    fm_bary_loc(mesh, fm_bary(mesh, c(1.5, 4, 7, 7.5))),
+    c(1.5, 4, 7, 7.5)
+  )
+  expect_equal(fm_bary_loc(mesh, fm_bary(mesh, 0.5)), 8.5)
+})
