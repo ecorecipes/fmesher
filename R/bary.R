@@ -610,7 +610,7 @@ fm_bary.fm_collect <- function(mesh, loc, ...) {
   proj <- lapply(
     idx,
     function(k) {
-      sub_rows <- loc_index == k
+      sub_rows <- which(loc_index == k)
       loc_subset <- loc[sub_rows, , drop = FALSE]
       if (inherits(mesh[["fun_spaces"]][[k]], "fm_collect")) {
         loc_subset$index <- loc_subset$index[, -1, drop = FALSE]
@@ -631,8 +631,9 @@ fm_bary.fm_collect <- function(mesh, loc, ...) {
 
   # Reorder to original order and fill in invalid rows
   block_order <- order(loc_index[valid])
-  reorder <- order(block_order)
-  bary_ <- bary[reorder, , drop = FALSE]
+  rows <- rep(NA_integer_, length(loc_index))
+  rows[valid] <- order(block_order)
+  bary_ <- bary[rows, , drop = FALSE]
 
   bary_$collect.index <- loc[["index"]]
   bary_ <- fm_bary(bary_, extra_class = "fm_bary_collect")
